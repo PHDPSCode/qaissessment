@@ -1,0 +1,223 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-06-17",
+  "description": "Catálogo de ferramentas de IA para core-mcp-servers. Utilizado por um agente de descoberta para correlacionar a intenção do usuário ao agente, skill, ferramenta MCP ou template de prompt correto.",
+  "summary": {
+    "total_agents": 5,
+    "total_skills": 0,
+    "total_tools": 3,
+    "total_prompt_templates": 0,
+    "total_entries": 8
+  },
+  "catalog": [
+    {
+      "id": "qa-orchestrator",
+      "name": "QA Orchestrator",
+      "type": "agent",
+      "category": "orchestration",
+      "subcategory": "router",
+      "description": "Gateway central de QA que classifica as solicitações do usuário em tipos de tarefa (T1–T8), valida as entradas obrigatórias e delega ao agente especialista correto. Não executa tarefas diretamente.",
+      "when_to_use": [
+        "Usuário envia uma solicitação de QA sem especificar qual agente utilizar",
+        "Ponto de entrada para todos os fluxos de trabalho de QA",
+        "Usuário deseja auditoria de acessibilidade, geração de testes, avaliação de user story, automação ou upload no Testmo",
+        "Fluxos de trabalho de QA com múltiplas tarefas que requerem roteamento e orquestração"
+      ],
+      "do_not_use_when": [
+        "As entradas já estão validadas e o agente especialista é conhecido",
+        "O usuário direciona explicitamente a um microagente específico"
+      ],
+      "inputs": [
+        { "name": "user_request", "type": "string", "required": true, "description": "Descrição livre da tarefa de QA, classificada em T1–T8 pelo orchestrator" }
+      ],
+      "outputs": [
+        { "type": "delegation", "description": "Roteia para o agente especialista e retorna os resultados combinados" }
+      ],
+      "requires": [],
+      "invoked_by": [],
+      "path": ".github/agents/qa-orchestrator.agent.md",
+      "tags": ["orchestrator", "router", "entry-point", "qa", "workflow", "delegation"],
+      "installation_group": ["all", "accessibility", "automation", "doc"]
+    },
+    {
+      "id": "automation-manager-unified",
+      "name": "Gerenciador de Automação (Unificado)",
+      "type": "agent",
+      "category": "automation",
+      "subcategory": "orchestration",
+      "description": "Agente para organizar e acelerar automação de testes, priorizando fluxos críticos e reduzindo esforço de regressão manual.",
+      "when_to_use": [
+        "Planejar evolução incremental de automação para jornadas críticas",
+        "Organizar estratégia de regressão com foco em risco e cobertura",
+        "Padronizar execução automatizada entre múltiplos canais ou plataformas"
+      ],
+      "inputs": [
+        { "name": "scope", "type": "string", "required": true, "description": "Escopo funcional a automatizar" },
+        { "name": "platforms", "type": "string[]", "required": false, "description": "Plataformas alvo (ex.: web, mobile)" }
+      ],
+      "outputs": [
+        { "type": "object", "description": "Plano de automação priorizado com cenários e próximos passos" }
+      ],
+      "requires": [],
+      "invoked_by": ["qa-orchestrator"],
+      "path": ".github/agents/automation-manager-unified.agent.md",
+      "tags": ["agent", "automation", "regression", "playwright", "appium"],
+      "installation_group": ["all", "automation"]
+    },
+    {
+      "id": "test-case-agent",
+      "name": "Agente de Casos de Teste",
+      "type": "agent",
+      "category": "quality",
+      "subcategory": "test-design",
+      "description": "Agente para geração e refinamento de casos de teste com base em histórias, critérios de aceite e riscos conhecidos.",
+      "when_to_use": [
+        "Gerar casos de teste a partir de histórias de usuário",
+        "Montar roteiros de reteste com cobertura mínima recomendada",
+        "Padronizar documentação de testes no time"
+      ],
+      "inputs": [
+        { "name": "story", "type": "string", "required": true, "description": "História de usuário ou requisito funcional" },
+        { "name": "acceptance_criteria", "type": "string[]", "required": false, "description": "Critérios de aceite existentes" }
+      ],
+      "outputs": [
+        { "type": "object", "description": "Lista estruturada de casos de teste com prioridade e tipo" }
+      ],
+      "requires": [],
+      "invoked_by": ["qa-orchestrator"],
+      "path": ".github/agents/test-case-agent.agent.md",
+      "tags": ["agent", "qa", "test-cases", "retest", "quality"],
+      "installation_group": ["all", "doc", "automation"]
+    },
+    {
+      "id": "test-plan-generator",
+      "name": "Gerador de Plano de Teste",
+      "type": "agent",
+      "category": "quality",
+      "subcategory": "planning",
+      "description": "Agente que consolida escopo, riscos e cobertura em um plano de teste executável para sprint ou release.",
+      "when_to_use": [
+        "Estruturar plano de teste para refinamento e planejamento de sprint",
+        "Priorização de cenários por risco e impacto de negócio",
+        "Definir abordagem de execução e critérios de saída"
+      ],
+      "inputs": [
+        { "name": "scope", "type": "string", "required": true, "description": "Escopo da sprint ou release" },
+        { "name": "risk_context", "type": "string", "required": false, "description": "Contexto de risco e criticidade" }
+      ],
+      "outputs": [
+        { "type": "object", "description": "Plano de teste com estratégia, priorização e checkpoints" }
+      ],
+      "requires": [],
+      "invoked_by": ["qa-orchestrator"],
+      "path": ".github/agents/test-plan-generator.agent.md",
+      "tags": ["agent", "test-plan", "risk", "planning", "qa"],
+      "installation_group": ["all", "doc", "automation"]
+    },
+    {
+      "id": "user-story-agent",
+      "name": "Agente de User Story",
+      "type": "agent",
+      "category": "documentation",
+      "subcategory": "requirements",
+      "description": "Agente para qualificar user stories e critérios de aceite, reduzindo ambiguidades antes do desenvolvimento.",
+      "when_to_use": [
+        "Revisar qualidade de histórias antes do refinamento",
+        "Aprimorar critérios de aceite com visão de QA e desenvolvimento",
+        "Reduzir retrabalho por requisitos ambíguos"
+      ],
+      "inputs": [
+        { "name": "story", "type": "string", "required": true, "description": "Texto da user story" },
+        { "name": "context", "type": "string", "required": false, "description": "Contexto funcional e técnico da demanda" }
+      ],
+      "outputs": [
+        { "type": "object", "description": "Story revisada com critérios de aceite e recomendações de melhoria" }
+      ],
+      "requires": [],
+      "invoked_by": ["qa-orchestrator"],
+      "path": ".github/agents/user-story-agent.agent.md",
+      "tags": ["agent", "user-story", "requirements", "documentation", "qa"],
+      "installation_group": ["all", "doc"]
+    },
+    {
+      "id": "simulated-log-analyzer",
+      "name": "Analisador de Logs Simulado",
+      "type": "tool",
+      "category": "observability",
+      "subcategory": "analysis",
+      "description": "Ferramenta simulada que analisa logs de execução e gera um resumo de erros, warnings e padrões recorrentes para validação de fluxo.",
+      "when_to_use": [
+        "Validar rapidamente a saúde de um pipeline com base em logs",
+        "Demonstrar integração de uma ferramenta de observabilidade no catálogo",
+        "Testar roteamento do agente para ferramentas de análise"
+      ],
+      "inputs": [
+        { "name": "log_text", "type": "string", "required": true, "description": "Conteúdo bruto de log para análise" },
+        { "name": "context", "type": "string", "required": false, "description": "Contexto da execução (pipeline, ambiente ou etapa)" }
+      ],
+      "outputs": [
+        { "type": "object", "description": "Resumo com contagem por severidade e lista de padrões identificados" }
+      ],
+      "requires": [],
+      "invoked_by": ["qa-orchestrator"],
+      "path": "mcp_servers/simulated/log_analyzer/",
+      "mcp_tool_name": "analyze_logs_simulated",
+      "tags": ["tool", "mcp", "simulated", "logs", "observability", "analysis"],
+      "installation_group": ["all", "automation"]
+    },
+    {
+      "id": "simulated-risk-scoring",
+      "name": "Classificador de Risco Simulado",
+      "type": "tool",
+      "category": "governance",
+      "subcategory": "risk",
+      "description": "Ferramenta simulada que calcula score de risco de uma entrega considerando criticidade, cobertura de testes e histórico de falhas.",
+      "when_to_use": [
+        "Priorizar histórias com maior risco antes de release",
+        "Simular políticas de governança orientadas por risco",
+        "Enriquecer relatórios de assessment com classificação objetiva"
+      ],
+      "inputs": [
+        { "name": "criticality", "type": "integer", "required": true, "description": "Criticidade funcional (1 a 5)" },
+        { "name": "test_coverage", "type": "number", "required": true, "description": "Cobertura de testes em percentual" },
+        { "name": "incidents_last_30d", "type": "integer", "required": false, "description": "Quantidade de incidentes recentes" }
+      ],
+      "outputs": [
+        { "type": "object", "description": "Score de risco final, faixa de risco e recomendação de ação" }
+      ],
+      "requires": [],
+      "invoked_by": ["qa-orchestrator"],
+      "path": "mcp_servers/simulated/risk_scoring/",
+      "mcp_tool_name": "score_delivery_risk_simulated",
+      "tags": ["tool", "mcp", "simulated", "risk", "governance", "qa"],
+      "installation_group": ["all", "doc", "automation"]
+    },
+    {
+      "id": "simulated-test-data-generator",
+      "name": "Gerador de Massa de Teste Simulado",
+      "type": "tool",
+      "category": "testing",
+      "subcategory": "data-generation",
+      "description": "Ferramenta simulada que cria dados sintéticos de teste com perfis configuráveis para cenários funcionais e de regressão.",
+      "when_to_use": [
+        "Criar massa sintética para testes de integração sem usar dados reais",
+        "Acelerar preparação de cenários repetitivos de QA",
+        "Demonstrar fluxo de geração de dados em ambientes de homologação"
+      ],
+      "inputs": [
+        { "name": "profile", "type": "string", "required": true, "description": "Perfil de dados (ex.: cliente_b2c, cliente_b2b)" },
+        { "name": "quantity", "type": "integer", "required": true, "description": "Quantidade de registros a gerar" },
+        { "name": "seed", "type": "integer", "required": false, "description": "Seed para reprodutibilidade" }
+      ],
+      "outputs": [
+        { "type": "object", "description": "Resumo da geração e referência para os dados produzidos" }
+      ],
+      "requires": [],
+      "invoked_by": ["qa-orchestrator"],
+      "path": "mcp_servers/simulated/test_data_generator/",
+      "mcp_tool_name": "generate_test_data_simulated",
+      "tags": ["tool", "mcp", "simulated", "testing", "data", "synthetic"],
+      "installation_group": ["all", "automation", "doc"]
+    }
+  ]
+}
